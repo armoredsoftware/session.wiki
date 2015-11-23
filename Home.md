@@ -49,7 +49,7 @@ I think it's interesting that traditional values (Nat, Bool) are mixed with oper
 
 ## Notes - 23 November 2015 - 9:11 AM
 
-I wrote this before I read the above.  Need to pull before I write...
+I wrote the following before I read the above.  Need to pull before I write...  Regardless, I think we are generally on the same page.
 
 It just struck me what you're trying to do with making the individual session actions separate types.  I think you're trying to do exactly what I thought you should do - make `ProtoA` capture more than it currently does.  If that's the case, then in the type `A!R` the `!` operator is a type operator.  Something like this:
 
