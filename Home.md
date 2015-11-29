@@ -74,3 +74,16 @@ then we know something about all protocols of type `s` and can instantiate `s` f
 For once, the Haskell might be leading us astray...
 
 =======
+
+## Notes - 28 November 2015 - 8:00 PM
+
+After playing around with the Chlipala-inspired "HasType" model (See module "try3" in Session.v) that links protocols with their type by our own custom-defined typing relation, I found it to be a little bit clunky.  It would still be nice to check session types in the Coq type system directly:  (i.e. be able to say "Check (3 ! Eps)" and have Coq return "nat :!: EpsT".  I think the only way to do this is to define distinct Inductive types for each session type.
+
+I just pushed a new Session.v with new modules "try4" and "try5".  try4 was a quick attempt to make each of the session types a distinct inductive data type.  Basically, I tried to emulate the definitions in the Haskell implementation.  For instance, the send session type is defined as follows in Haskell:  "data (:!:) a r".  The paper confirms that the session datatypes "require no constructors because they will have no runtime representation".  This makes sense, since the computation will happen at the type level (the Monadic send/receive operations will thread the type).  However, in Coq, it feels weird to use an inductive data type with no constructors(definitions require vacuous matches).  I couldn't find a good way to "transform" the type upon each send operation.
+
+Moving on to module "try5".  Here, again, I gave each session type its own inductive type.  But this time, I also gave each a single constructor.  With this encoding, I could define a send operation with a reasonable type:  "(A :!: R) -> R".  Building values of these types is still a little bit clunky, however.  One "gotcha" is that the constructors for the session types SendT and RecT (sendC and recC respectively) require the A and R type parameters, in addition to their concrete values.  There may be a way to use type inference to clean this up.  I also defined the Dual relation fairly easily:  Although its surface type seems overly general (Type -> Type -> Prop) it only has evidence constructors for the session types.
+
+I think module "try5" is closer to what we want.  The main things that bother me are as follows:  
+1) It still feels clunky to build concrete protocols
+2) Although the receive session type captures that the protocol should receive something of type A, this value seems to disappear in the implementation of the receive operation (See code comment above the receive operation)
+3) How do we incorporate these types and operations in a Monadic framework?
